@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وردي من القرآن</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        islamic: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d', // Primary Dark Green
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b', // Primary Gold
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Tajawal', 'sans-serif'],
+                        'quran': ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .quran-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.2;
+        }
+        .ayah-symbol {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="none" stroke="%23f59e0b" stroke-width="4" d="M50 5 L85 25 L85 75 L50 95 L15 75 L15 25 Z" /></svg>');
+            background-size: cover;
+            font-size: 0.8rem;
+            color: #d97706;
+            margin: 0 6px;
+            padding-top: 2px;
+        }
+        .dark .ayah-symbol {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="none" stroke="%23fbbf24" stroke-width="4" d="M50 5 L85 25 L85 75 L50 95 L15 75 L15 25 Z" /></svg>');
+            color: #fbbf24;
+        }
+        /* Smooth Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        .active-ayah {
+            background-color: rgba(34, 197, 94, 0.2);
+            border-radius: 4px;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .dark .glass-panel {
+            background: rgba(30, 41, 59, 0.95);
+        }
+    </style>
+</head>
+<body class="bg-islamic-50 text-gray-800 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none flex items-center gap-3 hidden">
+        <i class="fas fa-info-circle text-gold-400"></i>
+        <span id="toast-msg">رسالة</span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="fixed inset-0 bg-white dark:bg-gray-900 z-[100] flex flex-col items-center justify-center transition-opacity duration-500">
+        <i class="fas fa-quran text-6xl text-islamic-600 dark:text-islamic-400 animate-bounce mb-4"></i>
+        <h2 class="text-2xl font-bold text-islamic-700 dark:text-islamic-300">وردي من القرآن</h2>
+        <div class="mt-4 flex gap-1">
+            <span class="w-3 h-3 bg-gold-500 rounded-full animate-ping"></span>
+            <span class="w-3 h-3 bg-gold-500 rounded-full animate-ping" style="animation-delay: 0.2s"></span>
+            <span class="w-3 h-3 bg-gold-500 rounded-full animate-ping" style="animation-delay: 0.4s"></span>
+        </div>
+    </div>
+
+    <!-- Auth Section -->
+    <section id="auth-section" class="flex-grow flex items-center justify-center p-4 hidden relative overflow-hidden">
+        <!-- Decorative Background -->
+        <div class="absolute top-0 right-0 w-64 h-64 bg-islamic-200 dark:bg-islamic-900 rounded-full mix-blend-multiply filter blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-gold-200 dark:bg-gold-900 rounded-full mix-blend-multiply filter blur-3xl opacity-50 translate-y-1/2 -translate-x-1/2"></div>
+        
+        <div class="glass-panel w-full max-w-md p-8 rounded-3xl shadow-2xl relative z-10 border border-white/20 dark:border-gray-700">
+            <div class="text-center mb-8">
+                <i class="fas fa-moon text-4xl text-gold-500 mb-3"></i>
+                <h1 class="text-3xl font-bold text-islamic-700 dark:text-islamic-400 mb-2">السلام عليكم ورحمة الله</h1>
+                <p class="text-gray-500 dark:text-gray-400 text-sm">مرحباً بك في تطبيق "وردي من القرآن"</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">البريد الإلكتروني</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute right-3 top-3 text-gray-400"></i>
+                        <input type="email" id="login-email" required class="w-full pl-3 pr-10 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-islamic-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">كلمة المرور</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute right-3 top-3 text-gray-400"></i>
+                        <input type="password" id="login-pass" required class="w-full pl-3 pr-10 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-islamic-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <a href="#" onclick="alert('سيتم إرسال رابط استعادة كلمة المرور لبريدك');" class="text-islamic-600 dark:text-islamic-400 hover:underline">نسيت كلمة المرور؟</a>
+                </div>
+                <button type="submit" class="w-full bg-islamic-600 hover:bg-islamic-700 text-white font-bold py-3 rounded-xl transition-colors shadow-lg shadow-islamic-600/30">
+                    تسجيل الدخول
+                </button>
+                <div class="text-center mt-4">
+                    <span class="text-sm text-gray-500">ليس لديك حساب؟ </span>
+                    <a href="#" onclick="toggleAuthMode()" class="text-gold-600 dark:text-gold-400 font-bold hover:underline">إنشاء حساب جديد</a>
+                </div>
+            </form>
+
+            <!-- Register Form (Hidden by default) -->
+            <form id="register-form" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-medium mb-1">الاسم الكريم</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute right-3 top-3 text-gray-400"></i>
+                        <input type="text" id="reg-name" required class="w-full pl-3 pr-10 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-islamic-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">البريد الإلكتروني</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute right-3 top-3 text-gray-400"></i>
+                        <input type="email" id="reg-email" required class="w-full pl-3 pr-10 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-islamic-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">كلمة المرور</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute right-3 top-3 text-gray-400"></i>
+                        <input type="password" id="reg-pass" required minlength="6" class="w-full pl-3 pr-10 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-islamic-500 outline-none transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">مدة الختمة المستهدفة</label>
+                    <div class="relative">
+                        <i class="fas fa-calendar-alt absolute right-3 top-3 text-gray-400"></i>
+                        <select id="reg-target" class="w-full pl-3 pr-10 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-islamic-500 outline-none transition-all appearance-none">
+                            <option value="1">شهر واحد (تلاوة 20 صفحة يومياً)</option>
+                            <option value="2">شهران (تلاوة 10 صفحات يومياً)</option>
+                            <option value="3">3 أشهر (تلاوة ~7 صفحات يومياً)</option>
+                            <option value="6">6 أشهر (تلاوة ~3 صفحات يومياً)</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-gold-500 hover:bg-gold-600 text-white font-bold py-3 rounded-xl transition-colors shadow-lg shadow-gold-500/30 mt-2">
+                    إنشاء الحساب
+                </button>
+                <div class="text-center mt-4">
+                    <span class="text-sm text-gray-500">لديك حساب بالفعل؟ </span>
+                    <a href="#" onclick="toggleAuthMode()" class="text-islamic-600 dark:text-islamic-400 font-bold hover:underline">تسجيل الدخول</a>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Main App Section -->
+    <section id="app-section" class="flex-grow flex flex-col hidden h-screen overflow-hidden">
+        
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-800 shadow-sm z-20 px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-islamic-100 dark:bg-islamic-900 flex items-center justify-center text-islamic-600 dark:text-islamic-400 border border-islamic-200 dark:border-islamic-700">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold text-gray-800 dark:text-white">أهلاً بك، <span id="user-name-display">...</span></h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">نسأل الله أن يتقبل منك</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="toggleDarkMode()" class="w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 transition-colors">
+                    <i id="theme-icon" class="fas fa-moon"></i>
+                </button>
+                <button onclick="switchTab('settings')" class="w-10 h-10 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 transition-colors">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow overflow-y-auto bg-islamic-50/50 dark:bg-gray-900/50 relative pb-20">
+            
+            <!-- Dashboard Tab -->
+            <div id="tab-dashboard" class="p-4 max-w-3xl mx-auto space-y-6">
+                
+                <!-- Progress Card -->
+                <div class="glass-panel p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                    <div class="flex justify-between items-end mb-2">
+                        <div>
+                            <h3 class="font-bold text-lg text-islamic-700 dark:text-islamic-400">نسبة إنجاز الختمة</h3>
+                            <p class="text-sm text-gray-500 mt-1">الصفحة <span id="current-page-display">1</span> من 604</p>
+                        </div>
+                        <div class="text-2xl font-bold text-gold-500" id="progress-percentage">0%</div>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 mt-3 overflow-hidden border border-gray-300 dark:border-gray-600">
+                        <div id="progress-bar" class="bg-gradient-to-r from-islamic-400 to-islamic-600 h-3 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-400 mt-2">
+                        <span>البداية</span>
+                        <span>الختمة</span>
+                    </div>
+                </div>
+
+                <!-- Today's Wird Settings Info -->
+                <div class="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300 px-2">
+                    <span><i class="fas fa-book-open text-islamic-600 ml-1"></i> وردك اليوم: <b id="pages-per-day">...</b> صفحات</span>
+                    <span><i class="fas fa-fire text-gold-500 ml-1"></i> الأيام المكتملة: <b id="completed-days">0</b></span>
+                </div>
+
+                <!-- Reading Container -->
+                <div id="wird-container" class="glass-panel rounded-2xl shadow-lg border border-islamic-200 dark:border-islamic-800 overflow-hidden">
+                    
+                    <!-- Surah Header -->
+                    <div class="bg-islamic-600 dark:bg-islamic-800 text-white p-4 flex justify-between items-center relative overflow-hidden">
+                        <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
+                        
+                        <div class="relative z-10 flex flex-col">
+                            <span class="text-xs text-islamic-200">سورة</span>
+                            <h2 class="text-2xl font-bold font-quran" id="surah-name-display">...</h2>
+                        </div>
+                        
+                        <div class="relative z-10 text-left">
+                            <span class="text-xs text-islamic-200 block mb-1">الصفحة الحالية</span>
+                            <span class="bg-white/20 px-3 py-1 rounded-full text-sm font-bold" id="reading-page-number">...</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions Bar (Audio) -->
+                    <div class="bg-gray-50 dark:bg-gray-800/80 p-3 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <button id="play-btn" onclick="toggleAudio()" class="w-10 h-10 bg-gold-500 hover:bg-gold-600 text-white rounded-full flex items-center justify-center transition-colors shadow-md">
+                                <i class="fas fa-play" id="play-icon"></i>
+                            </button>
+                            <span class="text-sm font-medium text-gray-600 dark:text-gray-300">استمع للتلاوة</span>
+                        </div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">
+                            بصوت: مشاري العفاسي
+                        </div>
+                    </div>
+
+                    <!-- Audio Progress -->
+                    <div id="audio-progress-container" class="w-full bg-gray-200 dark:bg-gray-700 h-1 hidden">
+                        <div id="audio-progress" class="bg-gold-500 h-1" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Quran Text Content -->
+                    <div class="p-6 md:p-8 text-center" id="quran-text-container">
+                        <!-- Loading State for Text -->
+                        <div class="flex justify-center py-10">
+                            <i class="fas fa-circle-notch fa-spin text-3xl text-islamic-500"></i>
+                        </div>
+                    </div>
+
+                    <!-- Footer Actions -->
+                    <div class="bg-gray-50 dark:bg-gray-800 p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                        <span class="text-sm text-gray-500 dark:text-gray-400">
+                            صفحة <span id="reading-progress-count">1</span> من <span id="reading-target-count">...</span> لليوم
+                        </span>
+                        
+                        <button id="next-page-btn" onclick="nextReadingPage()" class="bg-islamic-600 hover:bg-islamic-700 text-white px-6 py-2 rounded-xl font-bold transition-colors shadow-md flex items-center gap-2">
+                            <span>التالي</span>
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+
+                        <button id="finish-wird-btn" onclick="finishDailyWird()" class="bg-gold-500 hover:bg-gold-600 text-white px-6 py-2 rounded-xl font-bold transition-colors shadow-md flex items-center gap-2 hidden">
+                            <span>تمت القراءة ✅</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="tab-history" class="p-4 max-w-3xl mx-auto space-y-4 hidden">
+                <h2 class="text-xl font-bold text-islamic-700 dark:text-islamic-400 mb-4 border-b pb-2 dark:border-gray-700">سجل الأوراد المكتملة</h2>
+                
+                <div id="history-list" class="space-y-3">
+                    <!-- History items will be injected here -->
+                    <div class="text-center text-gray-500 py-10">جاري تحميل السجل...</div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="tab-settings" class="p-4 max-w-3xl mx-auto space-y-6 hidden">
+                <h2 class="text-xl font-bold text-islamic-700 dark:text-islamic-400 mb-4 border-b pb-2 dark:border-gray-700">الإعدادات</h2>
+                
+                <div class="glass-panel p-5 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 space-y-5">
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">حجم خط القرآن</label>
+                        <input type="range" id="font-size-slider" min="16" max="48" value="28" class="w-full accent-islamic-600" oninput="updateFontSize(this.value)">
+                        <div class="flex justify-between text-xs text-gray-400 mt-1">
+                            <span>صغير</span>
+                            <span>كبير</span>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                        <label class="block text-sm font-medium mb-2">خطة الختمة (بالأشهر)</label>
+                        <select id="setting-target" onchange="updateTarget(this.value)" class="w-full p-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 outline-none">
+                            <option value="1">شهر واحد (تلاوة 20 صفحة يومياً)</option>
+                            <option value="2">شهران (تلاوة 10 صفحات يومياً)</option>
+                            <option value="3">3 أشهر (تلاوة ~7 صفحات يومياً)</option>
+                            <option value="6">6 أشهر (تلاوة ~3 صفحات يومياً)</option>
+                        </select>
+                    </div>
+
+                    <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                        <label class="block text-sm font-medium mb-2">تفعيل الإشعارات اليومية</label>
+                        <button onclick="requestNotificationPermission()" class="w-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 py-2 rounded-lg border border-gray-300 dark:border-gray-600 transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-bell"></i>
+                            <span>تفعيل التنبيه بورد اليوم</span>
+                        </button>
+                    </div>
+
+                    <div class="border-t border-gray-200 dark:border-gray-700 pt-4 text-center">
+                        <button onclick="logout()" class="text-red-500 hover:text-red-600 font-bold flex items-center justify-center gap-2 w-full py-2">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>تسجيل الخروج</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bg-white dark:bg-gray-800 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] absolute bottom-0 w-full z-20">
+            <div class="flex justify-around max-w-md mx-auto">
+                <button onclick="switchTab('dashboard')" class="nav-btn text-islamic-600 dark:text-islamic-400 flex flex-col items-center py-3 px-4 flex-1 border-t-2 border-islamic-600 dark:border-islamic-400 transition-colors" data-tab="dashboard">
+                    <i class="fas fa-book-open text-xl mb-1"></i>
+                    <span class="text-xs font-bold">الورد</span>
+                </button>
+                <button onclick="switchTab('history')" class="nav-btn text-gray-400 hover:text-islamic-500 flex flex-col items-center py-3 px-4 flex-1 border-t-2 border-transparent transition-colors" data-tab="history">
+                    <i class="fas fa-history text-xl mb-1"></i>
+                    <span class="text-xs font-bold">السجل</span>
+                </button>
+                <button onclick="switchTab('settings')" class="nav-btn text-gray-400 hover:text-islamic-500 flex flex-col items-center py-3 px-4 flex-1 border-t-2 border-transparent transition-colors" data-tab="settings">
+                    <i class="fas fa-cog text-xl mb-1"></i>
+                    <span class="text-xs font-bold">الإعدادات</span>
+                </button>
+            </div>
+        </nav>
+    </section>
+
+    <!-- Firebase SDK Imports -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, getDocs, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuration handling based on guidelines
+        const firebaseConfigStr = typeof __firebase_config !== 'undefined' ? __firebase_config : '{}';
+        let firebaseConfig;
+        try {
+            firebaseConfig = JSON.parse(firebaseConfigStr);
+        } catch (e) {
+            console.error("Invalid firebase config");
+            // Mock config to prevent immediate crash if testing locally without context
+            firebaseConfig = { apiKey: "mock", projectId: "mock" };
+        }
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'quran-wird-app';
+
+        // Global State
+        window.appState = {
+            user: null,
+            userData: null,
+            currentReadingPage: 1,
+            pagesReadToday: 0,
+            targetPagesPerDay: 20,
+            ayahsData: [], // Stores current page ayahs
+            audioPlayer: new Audio(),
+            currentAudioIndex: -1,
+            isPlaying: false,
+            fontSize: 28,
+            activeTab: 'dashboard'
+        };
+
+        // DOM Elements setup
+        const ui = {
+            loading: document.getElementById('loading'),
+            authSection: document.getElementById('auth-section'),
+            appSection: document.getElementById('app-section'),
+            loginForm: document.getElementById('login-form'),
+            registerForm: document.getElementById('register-form'),
+            userNameDisplay: document.getElementById('user-name-display'),
+            toast: document.getElementById('toast'),
+            toastMsg: document.getElementById('toast-msg'),
+            quranContainer: document.getElementById('quran-text-container'),
+            surahName: document.getElementById('surah-name-display'),
+            readingPageNo: document.getElementById('reading-page-number'),
+            progressBar: document.getElementById('progress-bar'),
+            progressPercentage: document.getElementById('progress-percentage'),
+            currentPageDisplay: document.getElementById('current-page-display'),
+            pagesPerDay: document.getElementById('pages-per-day'),
+            completedDays: document.getElementById('completed-days'),
+            readingProgressCount: document.getElementById('reading-progress-count'),
+            readingTargetCount: document.getElementById('reading-target-count'),
+            nextBtn: document.getElementById('next-page-btn'),
+            finishBtn: document.getElementById('finish-wird-btn'),
+            playIcon: document.getElementById('play-icon'),
+            audioProgress: document.getElementById('audio-progress'),
+            audioProgressCont: document.getElementById('audio-progress-container'),
+            historyList: document.getElementById('history-list')
+        };
+
+        // --- Core Authentication Flow ---
+        
+        // Initial setup per mandatory rules
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } 
+                // We do NOT call signInAnonymously automatically here because we WANT the user to see the login/register screen if no token exists.
+                setTimeout(() => {
+                    if(!auth.currentUser) {
+                        hideLoading();
+                        ui.authSection.classList.remove('hidden');
+                    }
+                }, 1500);
+            } catch (error) {
+                console.error("Auth init error:", error);
+                hideLoading();
+                ui.authSection.classList.remove('hidden');
+            }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                window.appState.user = user;
+                ui.authSection.classList.add('hidden');
+                ui.appSection.classList.remove('hidden');
+                await loadUserData();
+                hideLoading();
+            } else {
+                window.appState.user = null;
+                ui.appSection.classList.add('hidden');
+                ui.authSection.classList.remove('hidden');
+                hideLoading();
+            }
+        });
+
+        // Start init
+        initAuth();
+
+        // --- UI Interactions ---
+
+        window.toggleAuthMode = () => {
+            ui.loginForm.classList.toggle('hidden');
+            ui.registerForm.classList.toggle('hidden');
+        };
+
+        window.showToast = (msg, isError = false) => {
+            ui.toastMsg.textContent = msg;
+            ui.toast.querySelector('i').className = isError ? 'fas fa-exclamation-circle text-red-500' : 'fas fa-check-circle text-islamic-400';
+            ui.toast.classList.remove('hidden', 'opacity-0');
+            setTimeout(() => {
+                ui.toast.classList.add('opacity-0');
+                setTimeout(() => ui.toast.classList.add('hidden'), 300);
+            }, 3000);
+        };
+
+        const showLoading = () => ui.loading.classList.remove('hidden', 'opacity-0');
+        const hideLoading = () => {
+            ui.loading.classList.add('opacity-0');
+            setTimeout(() => ui.loading.classList.add('hidden'), 500);
+        };
+
+        window.toggleDarkMode = () => {
+            document.documentElement.classList.toggle('dark');
+            const icon = document.getElementById('theme-icon');
+            if (document.documentElement.classList.contains('dark')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        };
+
+        // Load theme preference
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            document.getElementById('theme-icon')?.classList.replace('fa-moon', 'fa-sun');
+        }
+
+        window.switchTab = (tabId) => {
+            // Stop audio if switching away from dashboard
+            if(tabId !== 'dashboard' && window.appState.isPlaying) {
+                window.toggleAudio();
+            }
+
+            document.querySelectorAll('main > div[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            
+            // Update nav styles
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-islamic-600', 'dark:text-islamic-400', 'border-islamic-600', 'dark:border-islamic-400');
+                btn.classList.add('text-gray-400', 'border-transparent');
+                
+                if(btn.dataset.tab === tabId) {
+                    btn.classList.remove('text-gray-400', 'border-transparent');
+                    btn.classList.add('text-islamic-600', 'dark:text-islamic-400', 'border-islamic-600', 'dark:border-islamic-400');
+                }
+            });
+
+            if (tabId === 'history') {
+                loadHistory();
+            }
+        };
+
+        // --- Auth Functions ---
+
+        ui.loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            showLoading();
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                // onAuthStateChanged handles the rest
+            } catch (error) {
+                hideLoading();
+                showToast('خطأ في تسجيل الدخول. تأكد من البيانات.', true);
+            }
+        });
+
+        ui.registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const pass = document.getElementById('reg-pass').value;
+            const targetMonths = parseInt(document.getElementById('reg-target').value);
+            
+            showLoading();
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+                const user = userCredential.user;
+                
+                // Initialize user profile in Firestore
+                // RULE 1: STRICT PATHS applied
+                const profileRef = doc(db, 'artifacts', appId, 'users', user.uid, 'data', 'profile');
+                await setDoc(profileRef, {
+                    name: name,
+                    targetMonths: targetMonths,
+                    currentPage: 1, // Start at page 1
+                    completedDays: 0,
+                    createdAt: serverTimestamp()
+                });
+
+                showToast('تم إنشاء الحساب بنجاح!');
+            } catch (error) {
+                hideLoading();
+                showToast('حدث خطأ أثناء إنشاء الحساب.', true);
+            }
+        });
+
+        window.logout = async () => {
+            if (window.appState.isPlaying) window.toggleAudio();
+            await signOut(auth);
+            ui.loginForm.reset();
+            ui.registerForm.reset();
+        };
+
+        // --- Core App Logic (Firestore & API) ---
+
+        const loadUserData = async () => {
+            if (!window.appState.user) return;
+            const uid = window.appState.user.uid;
+            
+            try {
+                const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'data', 'profile');
+                const docSnap = await getDoc(profileRef);
+                
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    window.appState.userData = data;
+                    
+                    ui.userNameDisplay.textContent = data.name || 'أخي الكريم';
+                    document.getElementById('setting-target').value = data.targetMonths || 1;
+                    
+                    setupDashboard();
+                } else {
+                    // Fallback for custom token users without profile
+                    await setDoc(profileRef, {
+                        name: 'مستخدم جديد',
+                        targetMonths: 1,
+                        currentPage: 1,
+                        completedDays: 0
+                    });
+                    loadUserData(); // Retry
+                }
+            } catch (e) {
+                console.error("Error loading user data", e);
+                showToast("حدث خطأ في جلب البيانات", true);
+            }
+        };
+
+        const setupDashboard = () => {
+            const data = window.appState.userData;
+            
+            // Calculate target pages per day based on months (Total 604 pages)
+            const totalDays = data.targetMonths * 30;
+            const pagesPerDay = Math.ceil(604 / totalDays);
+            
+            window.appState.targetPagesPerDay = pagesPerDay;
+            window.appState.currentReadingPage = data.currentPage;
+            window.appState.pagesReadToday = 0; // Reset daily counter
+            
+            // Update UI Stats
+            ui.pagesPerDay.textContent = pagesPerDay;
+            ui.completedDays.textContent = data.completedDays || 0;
+            ui.readingTargetCount.textContent = pagesPerDay;
+            
+            updateProgressUI();
+            
+            // Fetch and render the first page of today's wird
+            if (data.currentPage <= 604) {
+                fetchQuranPage(data.currentPage);
+                updateFooterButtons();
+            } else {
+                ui.quranContainer.innerHTML = `<div class="py-10 text-xl font-bold text-islamic-600">ما شاء الله! لقد أتممت ختم القرآن الكريم. <br><br> <button onclick="resetKhatma()" class="mt-4 bg-gold-500 text-white px-6 py-2 rounded-xl text-sm">بدء ختمة جديدة</button></div>`;
+                ui.nextBtn.classList.add('hidden');
+                ui.finishBtn.classList.add('hidden');
+                ui.surahName.textContent = "الختمة اكتملت";
+            }
+        };
+
+        const updateProgressUI = () => {
+            const cp = window.appState.userData.currentPage;
+            const percentage = Math.min(100, Math.floor(((cp - 1) / 604) * 100));
+            
+            ui.currentPageDisplay.textContent = cp > 604 ? 604 : cp;
+            ui.progressPercentage.textContent = `${percentage}%`;
+            ui.progressBar.style.width = `${percentage}%`;
+        };
+
+        const fetchQuranPage = async (pageNumber) => {
+            ui.quranContainer.innerHTML = `<div class="flex justify-center py-10"><i class="fas fa-circle-notch fa-spin text-3xl text-islamic-500"></i></div>`;
+            ui.readingPageNo.textContent = pageNumber;
+            ui.readingProgressCount.textContent = window.appState.pagesReadToday + 1;
+            
+            // Stop audio if playing
+            if(window.appState.isPlaying) window.toggleAudio();
+            window.appState.audioPlayer.pause();
+            
+            try {
+                // Fetch text and audio concurrently from reliable alquran.cloud API
+                const [textRes, audioRes] = await Promise.all([
+                    fetch(`https://api.alquran.cloud/v1/page/${pageNumber}/quran-uthmani`),
+                    fetch(`https://api.alquran.cloud/v1/page/${pageNumber}/ar.alafasy`)
+                ]);
+                
+                const textData = await textRes.json();
+                const audioData = await audioRes.json();
+                
+                if (textData.code === 200 && audioData.code === 200) {
+                    processQuranData(textData.data.ayahs, audioData.data.ayahs);
+                } else {
+                    throw new Error("API Error");
+                }
+            } catch (error) {
+                console.error(error);
+                ui.quranContainer.innerHTML = `<div class="text-red-500 py-10">عذراً، حدث خطأ في تحميل الصفحة. يرجى التحقق من اتصالك بالإنترنت.</div>`;
+            }
+        };
+
+        const processQuranData = (textAyahs, audioAyahs) => {
+            // Combine data
+            const combined = textAyahs.map((ayah, index) => ({
+                numberInSurah: ayah.numberInSurah,
+                text: ayah.text,
+                surahName: ayah.surah.name,
+                audioUrl: audioAyahs[index].audio
+            }));
+            
+            window.appState.ayahsData = combined;
+            ui.surahName.textContent = combined[0].surahName.replace('سُورَةُ ', '');
+            
+            renderQuranText();
+        };
+
+        const renderQuranText = () => {
+            const ayahs = window.appState.ayahsData;
+            const fontSize = window.appState.fontSize;
+            
+            let html = `<div class="quran-text text-gray-800 dark:text-gray-100 transition-all duration-300" style="font-size: ${fontSize}px; text-align: justify; text-align-last: center;">`;
+            
+            // Handle Basmalah specially if it's the first ayah of a surah (except Tawbah)
+            ayahs.forEach((ayah, index) => {
+                let text = ayah.text;
+                // Remove basmalah from text if it's ayah 1 (unless Fatiha where it is actually ayah 1)
+                if (ayah.numberInSurah === 1 && text.includes("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ") && ayah.surahName !== "سُورَةُ ٱلْفَاتِحَةِ") {
+                   text = text.replace("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "");
+                   if(index === 0) { // Only show decorative basmalah if it's the start of the page
+                       html += `<div class="text-center mb-6 text-islamic-600 dark:text-islamic-400 w-full block font-bold" style="font-size: ${fontSize * 0.9}px;">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+                   }
+                }
+                
+                html += `<span id="ayah-${index}" class="transition-colors duration-300 rounded px-1">${text}</span>`;
+                html += `<span class="ayah-symbol">${ayah.numberInSurah}</span> `;
+            });
+            
+            html += `</div>`;
+            ui.quranContainer.innerHTML = html;
+        };
+
+        // --- Audio Logic ---
+        
+        window.appState.audioPlayer.addEventListener('ended', () => {
+            playNextAyah();
+        });
+
+        window.appState.audioPlayer.addEventListener('timeupdate', () => {
+            if(window.appState.audioPlayer.duration) {
+                const prog = (window.appState.audioPlayer.currentTime / window.appState.audioPlayer.duration) * 100;
+                ui.audioProgress.style.width = `${prog}%`;
+            }
+        });
+
+        window.toggleAudio = () => {
+            if (!window.appState.ayahsData.length) return;
+
+            if (window.appState.isPlaying) {
+                window.appState.audioPlayer.pause();
+                window.appState.isPlaying = false;
+                ui.playIcon.classList.replace('fa-pause', 'fa-play');
+                ui.audioProgressCont.classList.add('hidden');
+            } else {
+                if (window.appState.currentAudioIndex === -1) {
+                    window.appState.currentAudioIndex = 0;
+                }
+                playAyahAudio(window.appState.currentAudioIndex);
+                window.appState.isPlaying = true;
+                ui.playIcon.classList.replace('fa-play', 'fa-pause');
+                ui.audioProgressCont.classList.remove('hidden');
+            }
+        };
+
+        const playAyahAudio = (index) => {
+            const ayahs = window.appState.ayahsData;
+            if (index >= ayahs.length) {
+                // Page finished
+                window.toggleAudio();
+                window.appState.currentAudioIndex = -1;
+                highlightAyah(-1);
+                return;
+            }
+
+            // Highlight text
+            highlightAyah(index);
+
+            // Play audio
+            window.appState.audioPlayer.src = ayahs[index].audioUrl;
+            window.appState.audioPlayer.play().catch(e => {
+                console.error("Audio play error", e);
+                showToast("لا يمكن تشغيل الصوت تلقائياً، يرجى التفاعل مع الصفحة", true);
+                window.toggleAudio();
+            });
+        };
+
+        const playNextAyah = () => {
+            window.appState.currentAudioIndex++;
+            playAyahAudio(window.appState.currentAudioIndex);
+        };
+
+        const highlightAyah = (index) => {
+            // Remove previous highlights
+            document.querySelectorAll('[id^="ayah-"]').forEach(el => el.classList.remove('active-ayah', 'text-islamic-700', 'dark:text-islamic-300'));
+            
+            if (index !== -1) {
+                const el = document.getElementById(`ayah-${index}`);
+                if (el) {
+                    el.classList.add('active-ayah', 'text-islamic-700', 'dark:text-islamic-300');
+                    // Smooth scroll to ayah
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        };
+
+
+        // --- Navigation inside the Wird ---
+
+        window.nextReadingPage = () => {
+            window.appState.currentReadingPage++;
+            window.appState.pagesReadToday++;
+            
+            updateFooterButtons();
+            fetchQuranPage(window.appState.currentReadingPage);
+        };
+
+        const updateFooterButtons = () => {
+            const target = window.appState.targetPagesPerDay;
+            const read = window.appState.pagesReadToday;
+            
+            if (read >= target - 1) {
+                // On the last page of today's target
+                ui.nextBtn.classList.add('hidden');
+                ui.finishBtn.classList.remove('hidden');
+            } else {
+                ui.nextBtn.classList.remove('hidden');
+                ui.finishBtn.classList.add('hidden');
+            }
+        };
+
+        window.finishDailyWird = async () => {
+            if (!window.appState.user) return;
+            
+            // Stop audio
+            if(window.appState.isPlaying) window.toggleAudio();
+            
+            const uid = window.appState.user.uid;
+            const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'data', 'profile');
+            const historyColRef = collection(db, 'artifacts', appId, 'users', uid, 'history');
+            
+            const newTotalPage = window.appState.currentReadingPage + 1; // Start here tomorrow
+            const newCompletedDays = (window.appState.userData.completedDays || 0) + 1;
+            
+            showLoading();
+            
+            try {
+                // Update profile
+                await updateDoc(profileRef, {
+                    currentPage: newTotalPage,
+                    completedDays: newCompletedDays
+                });
+
+                // Add to history
+                await addDoc(historyColRef, {
+                    date: serverTimestamp(),
+                    pagesRead: window.appState.targetPagesPerDay,
+                    surahEndedAt: window.appState.ayahsData[window.appState.ayahsData.length - 1].surahName
+                });
+
+                // Update local state
+                window.appState.userData.currentPage = newTotalPage;
+                window.appState.userData.completedDays = newCompletedDays;
+                
+                hideLoading();
+                showToast("تقبل الله! تم حفظ الورد بنجاح 🎉");
+                
+                // Show celebration or reset for next view
+                setupDashboard(); // Re-init for the new state (will show next day's start)
+                
+            } catch (error) {
+                console.error("Error saving wird", error);
+                hideLoading();
+                showToast("حدث خطأ أثناء حفظ الورد", true);
+            }
+        };
+
+        window.resetKhatma = async () => {
+             if (!confirm("هل أنت متأكد أنك تريد بدء ختمة جديدة والعودة للصفحة الأولى؟")) return;
+             
+             const uid = window.appState.user.uid;
+             const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'data', 'profile');
+             showLoading();
+             try {
+                 await updateDoc(profileRef, { currentPage: 1 });
+                 window.appState.userData.currentPage = 1;
+                 setupDashboard();
+                 hideLoading();
+                 showToast("تم بدء ختمة جديدة. مبارك!");
+             } catch(e) { hideLoading(); }
+        };
+
+        // --- Settings & History ---
+
+        window.updateFontSize = (size) => {
+            window.appState.fontSize = size;
+            const textContainer = document.querySelector('.quran-text');
+            if (textContainer) {
+                textContainer.style.fontSize = `${size}px`;
+            }
+        };
+
+        window.updateTarget = async (months) => {
+             if (!window.appState.user) return;
+             const uid = window.appState.user.uid;
+             const profileRef = doc(db, 'artifacts', appId, 'users', uid, 'data', 'profile');
+             
+             try {
+                 await updateDoc(profileRef, { targetMonths: parseInt(months) });
+                 window.appState.userData.targetMonths = parseInt(months);
+                 showToast("تم تحديث خطة الختمة بنجاح");
+                 // Refresh dashboard data based on new target
+                 setupDashboard();
+             } catch(e) {
+                 showToast("خطأ في تحديث الإعدادات", true);
+             }
+        };
+
+        const loadHistory = async () => {
+             if (!window.appState.user) return;
+             const uid = window.appState.user.uid;
+             const historyColRef = collection(db, 'artifacts', appId, 'users', uid, 'history');
+             // RULE 2: Keep it simple. Fetch all, sort in memory if needed, or simple order by date.
+             // Firestore allows simple orderBy if indexed, but for safety in canvas we just getDocs.
+             
+             try {
+                 ui.historyList.innerHTML = `<div class="text-center py-5"><i class="fas fa-spinner fa-spin text-islamic-500 text-2xl"></i></div>`;
+                 const snapshot = await getDocs(historyColRef);
+                 
+                 let records = [];
+                 snapshot.forEach(doc => {
+                     records.push(doc.data());
+                 });
+                 
+                 // Sort descending by date in memory
+                 records.sort((a, b) => {
+                     const timeA = a.date ? a.date.toMillis() : 0;
+                     const timeB = b.date ? b.date.toMillis() : 0;
+                     return timeB - timeA;
+                 });
+
+                 if (records.length === 0) {
+                     ui.historyList.innerHTML = `<div class="text-center text-gray-500 py-10">لم تكتمل أي أوراد بعد. ابدأ الآن!</div>`;
+                     return;
+                 }
+
+                 let html = '';
+                 records.forEach((rec, idx) => {
+                     const dateObj = rec.date ? rec.date.toDate() : new Date();
+                     const dateStr = dateObj.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                     
+                     html += `
+                        <div class="glass-panel p-4 rounded-xl border border-gray-100 dark:border-gray-700 flex justify-between items-center transition-transform hover:scale-[1.02]">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-islamic-100 dark:bg-islamic-900 text-islamic-600 dark:text-islamic-400 flex items-center justify-center font-bold">
+                                    ${records.length - idx}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm dark:text-gray-200">ورد مكتمل ✅</h4>
+                                    <p class="text-xs text-gray-500">${dateStr}</p>
+                                </div>
+                            </div>
+                            <div class="text-left">
+                                <span class="block text-xs text-islamic-600 dark:text-islamic-400 font-bold bg-islamic-50 dark:bg-islamic-900/50 px-2 py-1 rounded">توقف عند: ${rec.surahEndedAt || 'القرآن'}</span>
+                            </div>
+                        </div>
+                     `;
+                 });
+                 ui.historyList.innerHTML = html;
+                 
+             } catch (error) {
+                 console.error(error);
+                 ui.historyList.innerHTML = `<div class="text-center text-red-500 py-10">حدث خطأ في تحميل السجل</div>`;
+             }
+        };
+
+        window.requestNotificationPermission = () => {
+            if (!("Notification" in window)) {
+                showToast("المتصفح الخاص بك لا يدعم الإشعارات", true);
+                return;
+            }
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    showToast("تم تفعيل الإشعارات بنجاح");
+                    // Simulation for demo:
+                    setTimeout(() => {
+                        new Notification("وردي من القرآن", {
+                            body: "وردك من القرآن ينتظرك، لا تنسَ قراءة وردك اليوم.",
+                            icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Quran_Kareem.svg/512px-Quran_Kareem.svg.png"
+                        });
+                    }, 5000);
+                } else {
+                    showToast("تم رفض صلاحية الإشعارات", true);
+                }
+            });
+        };
+
+    </script>
+</body>
+                          </html>
